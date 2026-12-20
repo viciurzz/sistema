@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema</title>
+<meta name="theme-color" content="#10242b">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sistema">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="icon" href="icona-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#10242b; --card:#18323a; --up:#21414a; --line:#2f535d;
+  --text:#f0f4ef; --soft:#a9c0c3; --xp:#ffc24d; --ink:#1c1a10;
+  --INT:#8cc7ff; --FOR:#ff9777; --VIT:#93d996; --CRE:#f7a3c6; --DIS:#cdb1f8;
+  --num:"Avenir Next Condensed","Arial Narrow",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);
+  max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 170px);
+  -webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+h1,h2{font-family:var(--num);font-weight:700;line-height:1.15;text-wrap:balance}
+h1{font-size:30px}
+h2{font-size:23px;margin:30px 0 10px}
+p{text-wrap:pretty}
+.soft{color:var(--soft);font-size:14px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:10px}
+.btn{min-height:46px;padding:10px 16px;border-radius:13px;background:var(--up);font-weight:600}
+.btn.main{background:var(--xp);color:var(--ink)}
+.btn.full{width:100%}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btns .btn{flex:1 1 130px}
+.bar{height:10px;border-radius:9px;background:var(--up);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--c,var(--xp));transition:width .5s}
+
+.hero{display:flex;gap:16px;align-items:center}
+.rank{font:700 92px/.8 var(--num);color:var(--xp);min-width:62px;text-align:center;padding-top:8px}
+.hero .lv{font:700 27px/1.1 var(--num)}
+.hero .bar{margin:8px 0 5px}
+
+.daynav{display:flex;align-items:center;justify-content:space-between;margin:24px -8px 8px}
+.daynav h2{margin:0;text-align:center}
+.daynav button{width:46px;height:46px;font-size:26px;border-radius:13px}
+.daynav button:disabled{opacity:.2}
+
+.blocks{display:flex;gap:5px;margin:14px 0 4px}
+.blocks i{flex:1;height:26px;border-radius:6px;background:var(--up)}
+.blocks i.on{background:var(--INT)}
+.blocks i.extra{background:var(--xp)}
+.big{font:700 34px/1 var(--num)}
+select,textarea,input[type=text],input[type=date],input[type=time],input[type=number]{width:100%;min-height:46px;padding:9px 12px;border-radius:13px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+label{display:block;font-size:14px;color:var(--soft)}
+label select,label input{margin-top:5px;color:var(--text)}
+
+.task{width:100%;text-align:left;display:flex;gap:14px;align-items:center}
+.task b,.name{font-weight:600}
+.check{flex:none;width:34px;height:34px;border-radius:11px;border:2.5px solid var(--c);display:grid;place-items:center;color:var(--c);font-weight:800}
+.on>.check{background:var(--c);color:var(--ink)}
+.gain{font:600 17px var(--num);color:var(--c);white-space:nowrap}
+.btn.sel{background:var(--FOR);color:var(--ink)}
+.week{display:flex;gap:6px;margin-top:14px}
+.week span{flex:1;text-align:center;font-size:12px;color:var(--soft)}
+.week i{display:grid;place-items:center;height:28px;border-radius:8px;background:var(--up);margin-bottom:3px;font-style:normal;color:var(--ink)}
+.week .gym i{background:var(--FOR)}
+.week .walk i{background:none;border:2px solid var(--FOR)}
+.week .now{color:var(--text);font-weight:700}
+.goal{padding:11px 0}
+.goal+.goal{border-top:1px solid var(--line)}
+.goal .bar{margin-top:7px}
+
+.list .task{padding:11px 0;min-height:56px}
+.list>*+*{border-top:1px solid var(--line)}
+.list .row .task{flex:1;min-width:0}
+.testo{overflow-wrap:anywhere}
+.on .testo{text-decoration:line-through;color:var(--soft)}
+.x{width:44px;height:44px;font-size:22px;color:var(--soft);flex:none}
+#ftodo input{min-width:0}
+.strip{display:flex;gap:8px;margin-top:12px}
+.strip span{flex:1;display:flex;gap:2px}
+.strip i{flex:1;height:18px;border-radius:3px;background:var(--up);opacity:.45}
+.strip .si{background:var(--c);opacity:1}
+.strip .no{background:none;border:1.5px solid var(--c);opacity:.6}
+fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+fieldset label{display:flex;align-items:center;gap:6px;min-height:40px;color:var(--text)}
+fieldset input{width:20px;height:20px;margin:0;accent-color:var(--xp)}
+details{margin:10px 0}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--soft);font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'›';font-size:20px;transition:transform .2s}
+details[open]>summary::after{transform:rotate(90deg)}
+.card details{margin:6px 0 -8px}
+.card details[open]{margin-bottom:0}
+.ritmo{font-size:14px;margin-top:8px}
+.ritmo.male{color:var(--xp)}
+.boss.dead{opacity:.75}
+.boss .bar{height:16px;margin:12px 0 6px;--c:var(--FOR)}
+.days{text-align:right;flex:none}
+.titles{list-style:none;padding:6px 16px}
+.titles li{padding:10px 0;display:flex;gap:12px;justify-content:space-between}
+.titles li+li{border-top:1px solid var(--line)}
+.titles .no{color:var(--soft)}
+.stat{display:grid;grid-template-columns:1fr auto;padding:5px 0}
+.stat b{color:var(--c);font:700 20px var(--num)}
+svg text{font:600 13px -apple-system,sans-serif}
+
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:480px;margin:auto;display:flex}
+nav button{flex:1;min-height:58px;color:var(--soft);font-weight:600}
+nav button[aria-current=page]{color:var(--xp)}
+#timer{position:fixed;z-index:6;bottom:calc(env(safe-area-inset-bottom) + 66px);left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 20px));background:var(--INT);color:#0d2030;border-radius:18px;padding:12px 14px}
+#timer .clock{font:700 38px/1 var(--num);font-variant-numeric:tabular-nums}
+#timer .btn{background:#0d2030;color:#fff;padding:10px 13px}
+#timer[hidden],#toast[hidden],#up[hidden]{display:none}
+#toast{position:fixed;z-index:9;bottom:calc(env(safe-area-inset-bottom) + 146px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-weight:600;padding:11px 18px;border-radius:14px;width:max-content;max-width:90vw;text-align:center}
+#up{position:fixed;inset:0;z-index:20;background:var(--xp);color:var(--ink);display:grid;place-content:center;text-align:center;padding:24px;gap:12px;animation:in .35s ease-out}
+#up .huge{font:700 min(52vw,230px)/.9 var(--num);animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+#up .btn{background:var(--ink);color:#fff;margin-top:20px}
+@keyframes in{from{clip-path:circle(0 at 50% 60%)}to{clip-path:circle(150% at 50% 60%)}}
+@keyframes pop{from{transform:scale(.4)}}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--text);width:min(400px,calc(100% - 32px));padding:20px;margin:auto}
+dialog::backdrop{background:rgba(5,14,17,.75)}
+dialog form{display:grid;gap:14px}
+dialog .btns{margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="timer" hidden></div>
+<nav aria-label="Sezioni"><div>
+  <button data-a="tab" data-v="oggi">Oggi</button>
+  <button data-a="tab" data-v="abitudini">Abitudini</button>
+  <button data-a="tab" data-v="esami">Esami</button>
+  <button data-a="tab" data-v="profilo">Profilo</button>
+</div></nav>
+<div id="toast" role="status" hidden></div>
+<div id="up" role="dialog" aria-modal="true" aria-label="Nuovo livello" hidden></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ============ REGOLE DEL GIOCO (i numeri da cambiare sono qui) ============ */
+const KEY = 'sololeveling.v1', KEY_PREC = 'sololeveling.v1.precedente';
+const BLOCCO_MIN = 45;          // durata di un blocco di studio
+const FINE_GIORNO_ORA = 4;      // la giornata finisce alle 4 del mattino
+const PALESTRA_SETTIMANA = 4;
+const GIORNI_VALIDI_SETT = 5;
+const SVEGLIA = '09:00';        // traguardo finale; l'obiettivo ci arriva a passi
+const SVEGLIA_PASSO = 15, SVEGLIA_PROVA = 3, SVEGLIA_VOLTE = 4; // minuti, giorni di prova, successi a settimana
+const ORE_SONNO = 7, GIORNI_BACKUP = 7;
+const soglia = n => Math.min(n, Math.max(3, Math.ceil(n/2)));  // missioni per un giorno valido: meta', minimo 3
+const MAX_TODO_XP = 5;          // attivita' che danno XP ogni giorno
+const MAX_BLOCCHI = 10;
+const MAX_SCUDI = 2;
+const XP = {blocco:30, obiettivo:20, palestra:60, cammino:20, sonno:20, clip:30, rimandata:20, sveglia:30, yazio:20, mia:20, todo:10, perfetto:30,
+            settPalestra:100, settStudio:150, settValidi:100, esameDato:100, esameSuperato:500};
+const RANGHI = [['E',1],['D',5],['C',12],['B',20],['A',30],['S',45]];
+// peso: una settimana piena vale circa 5 punti in ogni statistica
+const STAT = {INT:['Intelligenza',230], FOR:['Forza',80], VIT:['Vitalità',56], CRE:['Creatività',42], DIS:['Disciplina',132]};
+const MISSIONI = {
+  studio:   {st:'INT', n:'Studio'},
+  corpo:    {st:'FOR', n:'Movimento'},
+  sveglia:  {st:'DIS', n:'Sveglia'},
+  sonno:    {st:'VIT', n:'7 ore di sonno', d:'Spuntala al mattino, per la notte appena passata'},
+  yazio:    {st:'VIT', n:'Yazio rispettato', d:'Pasti segnati e calorie nell’obiettivo'},
+  clip:     {st:'CRE', n:'Un passo avanti sui clip', d:'Un video pubblicato, montato o preparato'},
+  rimandata:{st:'DIS', n:'Una cosa rimandata', d:'Falla subito, anche se dura 5 minuti'}
+};
+// Esami e piano di studio non stanno nel codice: si importano da un file privato (tipo 'piano').
+const BLOCCHI_DOPO = 2;         // obiettivo lun-sab nei giorni senza piano
+
+/* ============ DATE ============ */
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const U = s => new Date(s+'T00:00:00Z');
+const add = (s,n) => { const d=U(s); d.setUTCDate(d.getUTCDate()+n); return iso(d); };
+const diff = (a,b) => Math.round((U(b)-U(a))/864e5);
+const dow = s => (U(s).getUTCDay()+6)%7;          // 0 = lunedi
+const mon = s => add(s,-dow(s));
+const fmt = (s,o) => U(s).toLocaleDateString('it-IT',{timeZone:'UTC',...o});
+function today(){ const d=new Date(Date.now()-FINE_GIORNO_ORA*36e5); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+const isDate = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(U(s)) && iso(U(s))===s;
+
+const isOra = x => typeof x==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+
+/* ============ DATI ============ */
+function pianoDi(s){
+  const p = S.piano.find(x => s>=x[0] && s<=x[1]);
+  if(p) return {n:(dow(s)===6 && !p[4]) ? 0 : p[2], b:p[3]};
+  return {n: dow(s)===6 ? 0 : BLOCCHI_DOPO, b:null};
+}
+function nuovo(){
+  const start = today();
+  return {v:1, cat:2, start, seen:1, mie:[], days:{}, off:[], names:{}, timer:null, piano:[], boss:[]};
+}
+/* Aggiunge esami e piano senza toccare il diario */
+function unisciPiano(o){
+  S.piano=o.piano;
+  for(const e of o.boss) if(!boss(e.id)) S.boss.push({...e, hp:vita(e.id)||e.hp, tries:[], won:null, mine:false});
+}
+function vita(id){ let n=0; for(const x of S.piano) if(x[3]===id) for(let d=x[0]<S.start?S.start:x[0]; d<=x[1]; d=add(d,1)) n+=pianoDi(d).n; return n; }
+const pulisciPiano = l => (Array.isArray(l)?l:[]).filter(x=>Array.isArray(x)&&isDate(x[0])&&isDate(x[1])&&x[0]<=x[1]&&diff(x[0],x[1])<400).slice(0,200)
+  .map(x=>[x[0],x[1],int(x[2],0,MAX_BLOCCHI,0),/^[a-z0-9]{1,20}$/.test(x[3])?x[3]:null,x[4]?1:0]);
+const int = (x,a,b,d) => Number.isFinite(+x) && x!==null ? Math.min(b,Math.max(a,Math.round(+x))) : d;
+/* Ricostruisce i dati da un file o dalla memoria, scartando cio' che non torna */
+function pulisci(o){
+  if(!o || typeof o!=='object' || o.v!==1 || !isDate(o.start) || !o.days || typeof o.days!=='object' || !Array.isArray(o.boss)) return null;
+  const mie=[];
+  for(const a of (Array.isArray(o.mie)?o.mie:[])) if(a && /^my[a-z0-9]{1,18}$/.test(a.id) && !mie.some(x=>x.id===a.id) && mie.length<30)
+    mie.push({id:a.id, n:String(a.n||'Abitudine').slice(0,50), st:STAT[a.st]?a.st:'DIS', g:(Array.isArray(a.g)?a.g:[0,1,2,3,4,5,6]).filter(x=>Number.isInteger(x)&&x>=0&&x<7)});
+  const c_e = x => !!MISSIONI[x] || mie.some(a=>a.id===x);
+  const s = {v:1, cat:o.cat===2?2:1, piano:pulisciPiano(o.piano), mie, start:o.start, seen:int(o.seen,1,9999,1), days:{}, names:{}, timer:null, boss:[],
+    off:(Array.isArray(o.off)?o.off:[]).filter(x=>c_e(x)&&x!=='studio')};
+  for(const b of o.boss){
+    if(!b || !/^[a-z0-9]{1,20}$/.test(b.id) || s.boss.some(x=>x.id===b.id)) continue;
+    s.boss.push({id:b.id, n:String(b.n||'Esame').slice(0,60), date:isDate(b.date)?b.date:null, hp:int(b.hp,1,999,10),
+      tries:(Array.isArray(b.tries)?b.tries:[]).filter(isDate), won:isDate(b.won)?b.won:null, mine:!!b.mine});
+  }
+  for(const k in MISSIONI) if(o.names && typeof o.names[k]==='string') s.names[k]=o.names[k].slice(0,50);
+  for(const k in o.days){
+    const d=o.days[k]; if(!isDate(k) || !d || typeof d!=='object') continue;
+    const r={s:{}, act:(Array.isArray(d.act)?d.act:Object.keys(MISSIONI)).filter(c_e)};
+    for(const b in (d.s||{})) if(b==='altro' || s.boss.some(x=>x.id===b)){ const n=int(d.s[b],0,MAX_BLOCCHI,0); if(n) r.s[b]=n; }
+    if(d.t!=null) r.t=int(d.t,0,MAX_BLOCCHI,0);
+    if(d.corpo==='gym'||d.corpo==='walk') r.corpo=d.corpo;
+    for(const m of ['sonno','yazio','clip','rimandata',...mie.map(a=>a.id)]) if(d[m]) r[m]=1;
+    if(isOra(d.sveglia)) r.sveglia=d.sveglia;
+    if(isOra(d.letto)) r.letto=d.letto;
+    if(Array.isArray(d.todo)){ const l=d.todo.filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,50).map(x=>({t:x.t.slice(0,140),ok:x.ok?1:0})); if(l.length) r.todo=l; }
+    s.days[k]=r;
+  }
+  if(isDate(o.backup)) s.backup=o.backup;
+  if(isDate(o.dopo)) s.dopo=o.dopo;
+  const t=o.timer;
+  if(t && isDate(t.date) && Number.isFinite(t.end) && (t.left===null||Number.isFinite(t.left)))
+    s.timer={date:t.date, end:t.end, left:t.left, b:(t.b==='altro'||s.boss.some(x=>x.id===t.b))?t.b:'altro'};
+  return s;
+}
+/* Chi arriva dalla prima versione trova le abitudini nuove gia' da oggi */
+function aggiorna(o){
+  if(o.cat<2){ o.cat=2; const d=o.days[today()]; if(d) d.act=[...new Set([...d.act,'sveglia','yazio'])].filter(m=>!o.off.includes(m)); }
+  return o;
+}
+let S, bloccato=false;
+function carica(){
+  let raw=null;
+  try{ raw=localStorage.getItem(KEY); }catch(e){ return nuovo(); }
+  if(!raw) return nuovo();
+  let ok=null; try{ ok=pulisci(JSON.parse(raw)); }catch(e){}
+  if(ok) return aggiorna(ok);
+  bloccato=true;   // dati illeggibili: non li sovrascrivo
+  return nuovo();
+}
+function salva(){
+  if(bloccato){ toast('Dati salvati illeggibili: importa un backup dal Profilo'); return; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Attenzione: non riesco a salvare. Fai un backup dal Profilo.'); }
+}
+function metti(nuovoStato){ // sostituisce tutto, tenendo una copia di prima
+  try{ const r=localStorage.getItem(KEY); if(r) localStorage.setItem(KEY_PREC,r); }
+  catch(e){ toast('Non riesco a fare la copia di sicurezza: non cambio niente'); return false; }
+  bloccato=false; S=aggiorna(nuovoStato); salva(); vista=today(); return true;
+}
+const tutte = () => [...Object.keys(MISSIONI), ...S.mie.map(a=>a.id)];
+const mis = m => MISSIONI[m] || S.mie.find(a=>a.id===m);
+const attive = s => tutte().filter(m=>!S.off.includes(m) && (MISSIONI[m] || mis(m).g.includes(dow(s))));
+const minuti = o => +o.slice(0,2)*60 + +o.slice(3);
+const ora = x => { x=(Math.round(x)+1440)%1440; return Math.floor(x/60)+':'+pad(x%60); };
+/* Obiettivo della sveglia, ricalcolato dal diario: 3 giorni di prova, poi la media arrotondata,
+   poi 15 minuti in meno dal lunedi' dopo ogni settimana con 4 successi. null = giorni di prova */
+let svCache=null;
+function obSveglia(s){
+  if(!svCache){
+    svCache={}; let T=null, ok=0; const prova=[], fine=minuti(SVEGLIA), t=today();
+    for(let x=S.start; x<=t; x=add(x,1)){
+      if(dow(x)===0){ if(T!==null&&ok>=SVEGLIA_VOLTE) T=Math.max(fine,T-SVEGLIA_PASSO); ok=0; }
+      svCache[x]=T; const o=leggi(x).sveglia; if(!o) continue;
+      if(T===null){ prova.push(minuti(o)); if(prova.length===SVEGLIA_PROVA) T=Math.max(fine,Math.ceil(prova.reduce((a,b)=>a+b,0)/prova.length/SVEGLIA_PASSO)*SVEGLIA_PASSO); }
+      else if(minuti(o)<T) ok++;
+    }
+  }
+  return svCache[s]===undefined ? null : svCache[s];
+}
+const svegliaOk = (d,s) => { if(!d.sveglia) return false; const T=obSveglia(s); return T===null || minuti(d.sveglia)<T; };
+const dormito = d => d.sveglia&&d.letto ? (minuti(d.sveglia)-minuti(d.letto)+1440)%1440 : null;
+const fatta = (d,m,s) => m==='sveglia' ? svegliaOk(d,s) : !!d[m];
+function giorno(s){ return S.days[s] || (S.days[s]={s:{}, act:attive(s)}); }
+const leggi = s => S.days[s] || {s:{}, act:attive(s)};
+const blocchi = d => Object.values(d.s).reduce((a,b)=>a+b,0);
+const nome = m => S.names[m] || mis(m).n;
+const boss = id => S.boss.find(b=>b.id===id);
+const aperto = b => b && !b.won;
+function materia(s){
+  const p=boss(pianoDi(s).b); if(aperto(p)) return p.id;
+  const x=S.boss.filter(b=>aperto(b)&&b.date&&b.date>=s).sort((a,b)=>a.date<b.date?-1:1)[0];
+  return x ? x.id : 'altro';
+}
+const giornoEsame = s => S.boss.find(b => b.date===s || b.won===s || b.tries.includes(s));
+function obiettivo(s){ const d=S.days[s]; if(d && d.t!=null) return d.t; return giornoEsame(s) ? 0 : pianoDi(s).n; }
+
+/* Missioni del giorno: lo studio non c'e' nei giorni di riposo */
+function missioni(s){
+  const d=leggi(s), t=obiettivo(s);
+  return d.act.filter(m => m!=='studio' || t>0)
+    .map(m => ({m, ok: m==='studio' ? blocchi(d)>=t : fatta(d,m,s)}));
+}
+const esameDato = s => S.boss.some(b => b.won===s || b.tries.includes(s));
+function valido(s){
+  const q=missioni(s), k=q.filter(x=>x.ok).length;
+  return esameDato(s) || (q.length>0 && k>=soglia(q.length));
+}
+/* Gli XP non si salvano: si ricalcolano sempre dal diario, cosi' annullare una spunta e' esatto */
+function settimana(m){
+  const da = m<S.start && add(m,6)>=S.start ? S.start : m, giorni=diff(da,add(m,7));
+  const r={da, giorni, gym:0, blocchi:0, piano:0, validi:0, tGym:Math.min(PALESTRA_SETTIMANA,giorni), tValidi:Math.min(GIORNI_VALIDI_SETT,giorni)};
+  for(let i=0;i<7;i++){
+    const s=add(m,i); if(s<da) continue;
+    const d=leggi(s); r.piano+=obiettivo(s); r.blocchi+=blocchi(d);
+    if(d.corpo==='gym') r.gym++;
+    if(valido(s)) r.validi++;
+  }
+  const f = x => Math.round(x*giorni/7/5)*5;
+  r.bGym=f(XP.settPalestra); r.bStudio=f(XP.settStudio); r.bValidi=f(XP.settValidi);
+  return r;
+}
+function xpGiorno(s){
+  const d=leggi(s), q=missioni(s), o={INT:0,FOR:0,VIT:0,CRE:0,DIS:0}, n=blocchi(d);
+  o.INT += Math.min(n,MAX_BLOCCHI)*XP.blocco;
+  if(obiettivo(s)>0 && n>=obiettivo(s)) o.INT+=XP.obiettivo;
+  if(d.corpo==='gym'){
+    let prima=0; for(let x=mon(s); x<s; x=add(x,1)) if(leggi(x).corpo==='gym') prima++;
+    o.FOR += prima<PALESTRA_SETTIMANA ? XP.palestra : XP.cammino;
+  } else if(d.corpo==='walk') o.FOR+=XP.cammino;
+  if(d.sonno) o.VIT+=XP.sonno;
+  if(d.clip) o.CRE+=XP.clip;
+  if(d.rimandata) o.DIS+=XP.rimandata;
+  if(d.yazio) o.VIT+=XP.yazio;
+  if(fatta(d,'sveglia',s)) o.DIS+=XP.sveglia;
+  for(const a of S.mie) if(d[a.id]) o[a.st]+=XP.mia;
+  o.DIS += Math.min(MAX_TODO_XP,(d.todo||[]).filter(x=>x.ok).length)*XP.todo;
+  if(q.length>=3 && q.every(x=>x.ok)) o.DIS+=XP.perfetto;
+  return o;
+}
+function livello(xp){ // dal livello n al successivo servono 100 + 40*(n-1) XP
+  let n=1, r=xp; while(r>=100+40*(n-1)){ r-=100+40*(n-1); n++; }
+  return {n, dentro:r, serve:100+40*(n-1)};
+}
+const rango = n => RANGHI.filter(r=>n>=r[1]).pop()[0];
+function conto(){
+  svCache=null;
+  const t=today(), st={INT:0,FOR:0,VIT:0,CRE:0,DIS:0}; let tot=0, perfetti=0, gym=0, studio=0, sonno=0, clip=0, settGym=0, sveglie=0, yazio=0;
+  for(const s in S.days){
+    const o=xpGiorno(s), d=S.days[s]; for(const k in o){ st[k]+=o[k]; tot+=o[k]; }
+    const q=missioni(s); if(q.length>=3&&q.every(x=>x.ok)) perfetti++;
+    if(d.corpo==='gym') gym++; if(d.sonno) sonno++; if(d.clip) clip++; if(d.yazio) yazio++; if(fatta(d,'sveglia',s)) sveglie++; studio+=blocchi(d);
+  }
+  for(let m=mon(S.start); m<=t; m=add(m,7)){
+    const w=settimana(m);
+    if(w.gym>=w.tGym){ st.FOR+=w.bGym; tot+=w.bGym; if(w.giorni===7) settGym++; }
+    if(w.piano>0&&w.blocchi>=w.piano){ st.INT+=w.bStudio; tot+=w.bStudio; }
+    if(w.validi>=w.tValidi){ st.DIS+=w.bValidi; tot+=w.bValidi; }
+  }
+  let vinti=0;
+  for(const b of S.boss){ let x=b.tries.length*XP.esameDato; if(b.won){ x+=XP.esameSuperato; vinti++; } st.INT+=x; tot+=x; }
+  let streak=0, best=0, scudi=1;
+  for(let s=S.start; s<=t; s=add(s,1)){
+    if(dow(s)===0 && s>S.start) scudi=Math.min(MAX_SCUDI,scudi+1);
+    if(valido(s)) streak++;
+    else if(s<t){ if(scudi>0 && streak>0) scudi--; else streak=0; }
+    best=Math.max(best,streak);
+  }
+  return {tot, st, streak, best, scudi, perfetti, gym, studio, sonno, clip, settGym, sveglie, yazio, vinti, ...livello(tot)};
+}
+/* Il piano che resta basta per finire? */
+function ritmo(b){
+  const t=today(); if(b.won||!b.date||b.date<=t) return null;
+  const resta=Math.max(0,b.hp-danni(b.id)); if(!resta) return {ok:true, testo:'Preparazione completata: ora ripassa.'};
+  let n=0, piano=0, liberi=0;
+  for(let x=t; x<b.date; x=add(x,1)){
+    if(dow(x)!==6&&!giornoEsame(x)) liberi++;
+    if(pianoDi(x).b===b.id){ const q=Math.max(0,obiettivo(x)-(x===t?blocchi(leggi(x)):0)); if(q){ n++; piano+=q; } }
+  }
+  const g=n||liberi; if(!g) return {ok:false, testo:`${resta===1?'Manca 1 blocco':`Mancano ${resta} blocchi`} e non restano giorni di studio.`};
+  const serve=Math.ceil(resta/g), dove=n?(n===1?'nel giorno dedicato':`nei ${n} giorni dedicati`):'al giorno, domeniche escluse';
+  const verbo=serve===1?'serve':'servono', quanti=`${serve} ${serve===1?'blocco':'blocchi'}`;
+  if(serve>MAX_BLOCCHI) return {ok:false, testo:`Servirebbero ${quanti} al giorno: sono troppi. Scegli gli argomenti più importanti.`};
+  if(!n) return {ok:true, testo:`Per arrivare pronto ${verbo} ${quanti} ${dove}.`};
+  if(resta<=piano) return {ok:true, testo:resta<piano?`Sei avanti di ${piano-resta} rispetto al piano.`:`Sei in pari: basta seguire il piano, circa ${quanti} al giorno ${dove}.`};
+  return {ok:false, testo:`Sei indietro di ${resta-piano}. Per recuperare ${verbo} ${quanti} al giorno ${dove}.`};
+}
+const danni = id => Object.values(S.days).reduce((a,d)=>a+(d.s[id]||0),0);
+
+/* ============ SCHERMATE ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';');
+let tab='oggi', vista=today(), ultimoOggi=today(), tOff;
+const bar = (a,b,c) => `<div class="bar" style="--c:var(--${c})"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div>`;
+
+function testata(c){
+  return `<header class="hero"><div class="rank" aria-label="Rango ${rango(c.n)}">${rango(c.n)}</div><div class="grow">
+    <div class="row"><h1 class="lv grow">Livello ${c.n}</h1></div>
+    ${bar(c.dentro,c.serve,'xp')}
+    <div class="soft">${c.dentro} di ${c.serve} XP</div>
+    <div class="soft">Serie: <b>${c.streak} ${c.streak===1?'giorno':'giorni'}</b>, scudi: <b>${c.scudi}</b></div></div></header>`;
+}
+function opzioni(sel){
+  return S.boss.filter(b=>aperto(b)||b.id===sel).map(b=>`<option value="${b.id}" ${b.id===sel?'selected':''}>${esc(b.n)}</option>`).join('')
+    + `<option value="altro" ${sel==='altro'?'selected':''}>Altro</option>`;
+}
+let scelta={};
+const scelto = () => { const x=scelta[vista]; return x==='altro'||aperto(boss(x)) ? x : materia(vista); };
+const aperti={};
+const tendina = (k,tit,html) => `<details data-k="${k}" ${aperti[k]?'open':''}><summary>${tit}</summary>${html}</details>`;
+function cartaStudio(s){
+  const d=leggi(s), n=blocchi(d), t=obiettivo(s), oggi=s===today(), es=giornoEsame(s), b=boss(scelto()), x=oggi&&b?ritmo(b):null;
+  let seg=''; for(let i=0;i<Math.max(t,n);i++) seg+=`<i class="${i<n?(i<t?'on':'extra'):''}"></i>`;
+  const testo = t===0 ? (es ? 'Giorno di esame: niente blocchi da fare.' : 'Giorno di riposo. Se studi lo stesso, guadagni XP extra.')
+    : n>=t ? 'Obiettivo raggiunto' : b ? esc(b.n) : `Blocchi da ${BLOCCO_MIN} minuti`;
+  return `<section class="card"><div class="row"><div class="grow"><div class="name">${esc(nome('studio'))}</div><div class="soft">${testo}</div></div>
+    <div class="big" aria-label="${n} blocchi su ${t}">${t?`${n}/${t}`:n}</div></div>
+    ${seg?`<div class="blocks" aria-hidden="true">${seg}</div>`:''}${x&&!x.ok&&t>0?`<p class="ritmo male">${x.testo}</p>`:''}
+    <div class="btns">${oggi?`<button class="btn main" data-a="start" ${S.timer||n>=MAX_BLOCCHI?'disabled':''}>Avvia ${BLOCCO_MIN} minuti</button>`:''}
+    <button class="btn" data-a="piu" ${n>=MAX_BLOCCHI?'disabled':''}>Segna 1 blocco</button></div>
+    ${tendina('studio','Materia e obiettivo',`<label>Materia<select data-c="materia">${opzioni(scelto())}</select></label>
+    <div class="btns"><button class="btn" data-a="meno" ${n?'':'disabled'}>Togli blocco</button><button class="btn" data-a="obiettivo">Obiettivo</button></div>`)}</section>`;
+}
+function cartaCorpo(s){
+  const d=leggi(s), m=mon(s), w=settimana(m), t=today(), L=['L','M','M','G','V','S','D'];
+  let g=''; for(let i=0;i<7;i++){ const x=add(m,i), c=leggi(x).corpo||''; g+=`<span class="${c} ${x===s?'now':''}"><i>${c==='gym'?'✓':''}</i>${L[i]}</span>`; }
+  const manca=w.tGym-w.gym;
+  let testo;
+  if(manca<=0) testo='Palestra della settimana completata. Oggi basta una camminata di 20 minuti.';
+  else if(s!==t) testo=`Palestra: ${w.gym} su ${w.tGym} in questa settimana.`;
+  else {
+    const liberi=7-dow(s)-(d.corpo?1:0);
+    testo = liberi<manca ? `Palestra: ${w.gym} su ${w.tGym}. Questa settimana non arrivi a ${w.tGym}, ma ogni allenamento dà XP.`
+      : liberi===manca && !d.corpo ? `Palestra: ${w.gym} su ${w.tGym}. Oggi conviene andare: te ne mancano ${manca} e i giorni rimasti sono ${liberi}.`
+      : `Palestra: ${w.gym} su ${w.tGym}. ${manca===1?'Ne manca 1':'Ne mancano '+manca}, ${liberi===1?'resta 1 giorno':'restano '+liberi+' giorni'}. Negli altri giorni vale una camminata di 20 minuti.`;
+  }
+  return `<section class="card" style="--c:var(--FOR)"><div class="row"><div class="grow"><div class="name">${esc(nome('corpo'))}</div><div class="soft">${testo}</div></div></div>
+    <div class="week">${g}</div>
+    <div class="btns"><button class="btn ${d.corpo==='gym'?'sel':''}" aria-pressed="${d.corpo==='gym'}" data-a="corpo" data-v="gym">Palestra</button>
+    <button class="btn ${d.corpo==='walk'?'sel':''}" aria-pressed="${d.corpo==='walk'}" data-a="corpo" data-v="walk">Camminata</button></div></section>`;
+}
+const durata = m => `${Math.floor(m/60)} h${m%60?' '+Math.round(m%60)+' min':''}`;
+function cartaTodo(s){
+  const l=leggi(s).todo||[], ieri=(leggi(add(s,-1)).todo||[]).filter(x=>!x.ok).length;
+  return `<h2>Attività del giorno</h2><section class="card">${l.length?`<div class="list">${l.map((x,i)=>`<div class="row"><button class="task ${x.ok?'on':''}" style="--c:var(--xp)" aria-pressed="${!!x.ok}" data-a="todo" data-v="${i}"><span class="check" aria-hidden="true">${x.ok?'✓':''}</span><span class="grow testo">${esc(x.t)}</span></button>
+    <button class="x" data-a="togli" data-v="${i}" aria-label="Togli ${esc(x.t)}">×</button></div>`).join('')}</div>`:`<p class="soft">Scrivi cosa devi fare, o incolla la lista da Promemoria. +${XP.todo} XP per ognuna, fino a ${MAX_TODO_XP} al giorno.</p>`}
+    <form id="ftodo" class="row" style="margin-top:12px"><input type="text" name="t" maxlength="140" aria-label="Nuova attività" placeholder="Nuova attività" autocomplete="off" enterkeyhint="done"><button class="btn main">Aggiungi</button></form>
+    <div class="btns"><button class="btn" data-a="incolla">Incolla da Promemoria</button>${ieri?`<button class="btn" data-a="riporta">Riporta le ${ieri} del giorno prima</button>`:''}</div></section>`;
+}
+function oggi(c){
+  const t=today(), s=vista, d=leggi(s), q=missioni(s), fatte=q.filter(x=>x.ok).length, w=settimana(mon(s)), es=giornoEsame(s);
+  const etich = s===t?'Oggi':s===add(t,-1)?'Ieri':fmt(s,{weekday:'long'}).replace(/^./,x=>x.toUpperCase());
+  const riga = m => { const x=mis(m), ok=fatta(d,m,s), sv=m==='sveglia', T=sv?obSveglia(s):null, h=sv?dormito(d):null;
+    const sotto = !sv ? (S.names[m]?'':x.d||'') : d.sveglia ? `Alzato alle ${ora(minuti(d.sveglia))}${h?`, ${durata(h)} a letto`:''}${ok?'':', domani si riprova'}`
+      : T===null ? `Segna l’ora: dopo ${SVEGLIA_PROVA} giorni calcolo il tuo obiettivo` : `Obiettivo: prima delle ${ora(T)}`;
+    return `<button class="task ${ok?'on':''}" style="--c:var(--${x.st})" ${sv?'':`aria-pressed="${ok}"`} data-a="${sv?'sveglia':'spunta'}" data-v="${m}">
+    <span class="check" aria-hidden="true">${ok?'✓':sv&&d.sveglia?'–':''}</span><span class="grow"><b>${esc(nome(m))}</b>${sotto?`<br><span class="soft">${sotto}</span>`:''}</span><span class="gain">+${XP[m]||XP.mia} XP</span></button>`;};
+  // al mattino prima sveglia e sonno, poi studio e movimento; senza obiettivo lo studio va in fondo
+  const riposo=obiettivo(s)===0, hh=new Date().getHours(), mattino=s===t&&hh>=FINE_GIORNO_ORA&&hh<14;
+  const peso = m => m==='studio'?(riposo?9:2):m==='corpo'?3:(m==='sveglia'||m==='sonno')?(mattino?1:4):5;
+  const ordine=d.act.map((m,i)=>[m,i]).sort((a,b)=>peso(a[0])-peso(b[0])||a[1]-b[1]).map(x=>x[0]);
+  const segnata = m => m==='studio' ? !riposo&&blocchi(d)>=obiettivo(s) : m==='sveglia' ? !!d.sveglia : !!d[m];
+  const mostra = l => { let h='', g=''; const chiudi=()=>{ if(g) h+=`<section class="card list">${g}</section>`; g=''; };
+    for(const m of l){ if(m==='studio'){ chiudi(); h+=cartaStudio(s); } else if(m==='corpo'){ chiudi(); h+=cartaCorpo(s); } else g+=riga(m); } chiudi(); return h; };
+  const fare=ordine.filter(m=>!segnata(m)), gia=ordine.filter(segnata);
+  const copia=s===t&&Object.keys(S.days).length&&diff(S.backup||S.start,t)>=GIORNI_BACKUP&&S.dopo!==t;
+  const serve=soglia(q.length)-fatte;
+  const goal=(n,a,b,x,col)=>`<div class="goal"><div class="row"><span class="grow">${n}</span><span class="gain" style="--c:var(--${col})">${a>=b?'Fatto, ':''}+${x} XP</span></div>${bar(a,b,col)}<div class="soft">${a} di ${b}</div></div>`;
+  return testata(c)+`<div class="daynav"><button data-a="giorno" data-v="-1" aria-label="Giorno prima" ${s<=S.start||diff(s,t)>=14?'disabled':''}>‹</button>
+    <div style="text-align:center"><h2>${etich}</h2><div class="soft">${fmt(s,{day:'numeric',month:'long'})}, ${fatte} di ${q.length} missioni</div></div>
+    <button data-a="giorno" data-v="1" aria-label="Giorno dopo" ${s>=t?'disabled':''}>›</button></div>
+    ${es&&!es.won&&es.date===s?`<section class="card"><div class="name">Oggi hai l’esame di ${esc(es.n)}</div><p class="soft">Quando hai finito, segna com’è andata.</p><div class="btns"><button class="btn main" data-a="tab" data-v="esami">Vai agli esami</button></div></section>`:''}
+    ${copia?`<section class="card"><div class="name">Salva una copia dei progressi</div><p class="soft">${S.backup?`L’ultima è di ${diff(S.backup,t)} giorni fa.`:'Non ne hai ancora una.'} Se elimini l’app senza copia, perdi tutto.</p><div class="btns"><button class="btn main" data-a="esporta">Salva una copia</button><button class="btn" data-a="dopo">Domani</button></div></section>`:''}
+    ${mostra(fare)}${gia.length?tendina('gia',`Già segnate (${gia.length})`,mostra(gia)):''}
+    <p class="soft" style="margin:14px 2px">${fatte===q.length&&q.length>=3?`Giornata perfetta: +${XP.perfetto} XP.`:serve>0&&!esameDato(s)?`${serve===1?'Manca 1 missione':'Mancano '+serve+' missioni'} per tenere viva la serie.`:`Giorno valido per la serie. Completa tutto per altri ${XP.perfetto} XP.`}</p>${cartaTodo(s)}
+    <h2>${mon(s)===mon(t)?'Questa settimana':'Quella settimana'}</h2><section class="card">
+    ${goal('Allenamenti in palestra',w.gym,w.tGym,w.bGym,'FOR')}
+    ${w.piano?goal('Blocchi di studio',w.blocchi,w.piano,w.bStudio,'INT'):''}
+    ${goal('Giorni validi per la serie',w.validi,w.tValidi,w.bValidi,'DIS')}</section>`;
+}
+function esami(){
+  const t=today();
+  const L=[...S.boss].sort((a,b)=>(!!a.won-!!b.won)||((a.date||'9')<(b.date||'9')?-1:1));
+  return `<h1>Esami</h1><p class="soft" style="margin:6px 0 18px">Ogni blocco di studio toglie un punto vita. L’obiettivo è arrivare all’esame con la barra vuota.</p>`+L.map(b=>{
+    const hit=danni(b.id), vita=Math.max(0,b.hp-hit), g=b.date?diff(t,b.date):null;
+    const quando = b.won?'Superato':g===null?'Data da decidere':g>1?`<span class="big">${g}</span><br><span class="soft">giorni</span>`:g===1?'<b>Domani</b>':g===0?'<b>Oggi</b>':'<b>Passato</b>';
+    return `<section class="card boss ${b.won?'dead':''}"><div class="row"><div class="grow"><div class="name">${esc(b.n)}</div>
+      <div class="soft">${b.won?`Superato il ${fmt(b.won,{day:'numeric',month:'long'})}`:b.date?fmt(b.date,{weekday:'long',day:'numeric',month:'long'}):'Tocca Modifica per la data'}</div></div><div class="days">${b.won?'✓':quando}</div></div>
+      ${b.won?'':`<div class="bar"><i style="width:${vita/b.hp*100}%"></i></div><div class="soft">${vita?`${vita} punti vita su ${b.hp}`:'Preparazione completata'}, ${hit} ${hit===1?'blocco fatto':'blocchi fatti'}</div>${(x=>x?`<p class="ritmo ${x.ok?'':'male'}">${x.testo}</p>`:'')(ritmo(b))}`}
+      <div class="btns">${b.won?`<button class="btn" data-a="annulla" data-v="${b.id}">Annulla esito</button>`
+      :(g!==null&&g<=0?`<button class="btn main" data-a="superato" data-v="${b.id}">Superato</button><button class="btn" data-a="ridare" data-v="${b.id}">Da ridare</button>`:'')+`<button class="btn" data-a="modifica" data-v="${b.id}">Modifica</button>`}</div></section>`;}).join('')
+    +(S.boss.length?'':`<section class="card"><div class="name">Nessun esame</div><p class="soft">Importa il file con i tuoi esami e il piano di studio, oppure aggiungili a mano.</p><div class="btns"><button class="btn main" data-a="importa">Importa esami</button></div></section>`)
+    +`<button class="btn full" data-a="modifica" data-v="">Aggiungi un esame</button>`;
+}
+/* Stato di un'abitudine in un giorno: 1 fatta, 0 saltata, null non prevista */
+function stato(m,s){
+  if(s<S.start||s>today()) return null;
+  const q=missioni(s).find(x=>x.m===m); return q ? (q.ok?1:0) : null;
+}
+function cartaSveglia(){
+  const t=today(), G=[...Array(14)].map((_,i)=>{ const s=add(t,i-13), d=leggi(s); return {d, x:d.sveglia?minuti(d.sveglia):null, T:obSveglia(s), ok:svegliaOk(d,s)}; });
+  const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null, sv=l=>media(l.map(g=>g.x).filter(x=>x!==null));
+  const a=sv(G.slice(7)), b=sv(G.slice(0,7)), T=obSveglia(t);
+  if(a===null&&b===null) return '<section class="card"><div class="name">Ora della sveglia</div><p class="soft">Segna l’ora in cui ti alzi dalla schermata Oggi: qui vedrai se stai migliorando.</p></section>';
+  const u=[...G.map(g=>g.x),...G.map(g=>g.T),minuti(SVEGLIA)].filter(x=>x!==null), lo=Math.min(...u)-25, hi=Math.max(...u)+25, X=i=>14+i*272/13, Y=x=>12+(x-lo)/(hi-lo)*86;
+  const linea=G.map((g,i)=>g.T===null?'':`<line x1="${X(i)-10.5}" x2="${X(i)+10.5}" y1="${Y(g.T)}" y2="${Y(g.T)}" stroke="var(--soft)" stroke-width="2"/>`).join('');
+  // confronto tra le notti in cui va a letto prima e dopo, ultimi 30 giorni
+  const N=[]; for(let i=0;i<30;i++){ const d=leggi(add(t,-i)); if(dormito(d)) N.push([(minuti(d.letto)+720)%1440,minuti(d.sveglia),dormito(d)]); }
+  let letto=''; if(N.length){
+    letto=`<p class="soft" style="margin-top:8px">Tempo medio a letto: ${durata(Math.round(media(N.map(n=>n[2]))))}.`;
+    const m=[...N].sort((x,y)=>x[0]-y[0])[Math.floor(N.length/2)][0], p=N.filter(n=>n[0]<m), q=N.filter(n=>n[0]>=m);
+    letto+=p.length>=3&&q.length>=3?` Se vai a letto prima delle ${ora(m-720)} ti alzi in media alle ${ora(media(p.map(n=>n[1])))}, altrimenti alle ${ora(media(q.map(n=>n[1])))}.</p>`:' Con qualche notte in più vedrai quanto conta l’ora in cui vai a letto.</p>';
+  }
+  const meta=T===null?`Ancora in prova: dopo ${SVEGLIA_PROVA} giorni segnati calcolo l’obiettivo.`:`Obiettivo di adesso: prima delle ${ora(T)}. ${T>minuti(SVEGLIA)?`Rispettalo ${SVEGLIA_VOLTE} volte in una settimana e da lunedì scende di ${SVEGLIA_PASSO} minuti, fino alle ${ora(minuti(SVEGLIA))}.`:'È il tuo traguardo: ora mantienilo.'}`;
+  return `<section class="card"><div class="row"><div class="grow"><div class="name">Ora della sveglia</div><div class="soft">${a===null?'Nessun dato negli ultimi 7 giorni':'Media degli ultimi 7 giorni'}${a!==null&&b!==null?`, ${Math.abs(a-b)<1?'uguale a prima':Math.round(Math.abs(a-b))+' minuti '+(a<b?'prima':'dopo')+' della settimana precedente'}`:''}</div></div>${a===null?'':`<div class="big">${ora(a)}</div>`}</div>
+    <svg viewBox="0 0 300 125" role="img" aria-label="Ora della sveglia negli ultimi 14 giorni" style="margin-top:10px">${linea}
+    ${G.map((g,i)=>g.x===null?'':`<circle cx="${X(i)}" cy="${Y(g.x)}" r="6" ${g.ok?'fill="var(--DIS)"':'fill="var(--card)" stroke="var(--DIS)" stroke-width="2.5"'}/>`).join('')}
+    <text x="6" y="121" fill="var(--soft)">2 settimane fa</text><text x="294" y="121" text-anchor="end" fill="var(--soft)">oggi</text></svg>
+    <p class="soft">La linea è l’obiettivo, i punti pieni sono i giorni riusciti. Più in alto è più presto.</p>
+    <p style="margin-top:8px">${meta}</p>${letto}</section>`;
+}
+function abitudini(){
+  const t=today(), da=add(mon(t),-21);
+  return `<h1>Abitudini</h1><p class="soft" style="margin:6px 0 18px">Le ultime 4 settimane, da lunedì a domenica. Pieno: fatta. Bordo: saltata.</p>`
+  + tutte().filter(m=>!S.off.includes(m)).map(m=>{
+    let g='', si=0, tot=0; for(let w=0;w<4;w++){ g+='<span>'; for(let i=0;i<7;i++){ const x=add(da,w*7+i), k=stato(m,x); g+=`<i class="${k===1?'si':k===0&&x<t?'no':''}"></i>`; if(k===1||(k===0&&x<t)){ tot++; si+=k; } } g+='</span>'; }
+    let fila=0; for(let x=t;x>=S.start;x=add(x,-1)){ const k=stato(m,x); if(k===1) fila++; else if(k===0&&x<t) break; }
+    return `<section class="card" style="--c:var(--${mis(m).st})"><div class="row"><div class="grow"><div class="name">${esc(nome(m))}</div><div class="soft">${tot?`${si} su ${tot}, ${fila} di fila`:'Ancora nessun giorno'}</div></div><div class="big" style="color:var(--c)">${tot?Math.round(si/tot*100)+'%':''}</div></div><div class="strip" aria-hidden="true">${g}</div></section>${m==='sveglia'?cartaSveglia():''}`;
+  }).join('')
+  + `<button class="btn main full" data-a="abitudine" data-v="" ${S.mie.length>=30?'disabled':''}>Aggiungi un’abitudine</button>
+  <h2>Gestisci</h2><section class="card"><p class="soft">Cambia il nome o spegni quelle che non ti servono: lo storico resta.</p>
+    ${tutte().map(m=>`<div class="row" style="margin-top:10px">${MISSIONI[m]?`<input type="text" maxlength="50" aria-label="Nome: ${MISSIONI[m].n}" data-c="nome" data-v="${m}" value="${esc(nome(m))}">`:`<button class="btn grow" style="text-align:left" data-a="abitudine" data-v="${m}">${esc(nome(m))}</button>`}
+    ${m==='studio'?'':`<button class="btn" data-a="onoff" data-v="${m}" aria-pressed="${!S.off.includes(m)}">${S.off.includes(m)?'Spenta':'Attiva'}</button>`}</div>`).join('')}</section>`;
+}
+const TITOLI=[
+  ['Primo passo','Completa una giornata valida',c=>c.best>=1],
+  ['Giornata perfetta','Tutte le missioni in un giorno',c=>c.perfetti>=1],
+  ['Costante','Serie di 7 giorni',c=>c.best>=7],
+  ['Ferro','Una settimana intera con 4 allenamenti',c=>c.settGym>=1],
+  ['Concentrato','50 blocchi di studio',c=>c.studio>=50],
+  ['Mattiniero','10 sveglie entro l’obiettivo',c=>c.sveglie>=10],
+  ['A tavola','14 giorni con Yazio rispettato',c=>c.yazio>=14],
+  ['Creatore','20 giorni di lavoro sui clip',c=>c.clip>=20],
+  ['Inarrestabile','Serie di 30 giorni',c=>c.best>=30],
+  ['Atleta','8 settimane con 4 allenamenti',c=>c.settGym>=8],
+  ['Primo esame','Supera un esame',c=>c.vinti>=1],
+  ['Sessione conclusa','Supera 4 esami',c=>c.vinti>=4]
+];
+function profilo(c){
+  const k=Object.keys(STAT), v=k.map(x=>c.st[x]/STAT[x][1]), M=Math.max(5,...v), P=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [150+Math.cos(a)*r,118+Math.sin(a)*r];};
+  const poly=f=>k.map((_,i)=>P(i,f(i)).map(n=>n.toFixed(1)).join()).join(' ');
+  const nx=RANGHI.find(r=>r[1]>c.n); let prec=null; try{prec=localStorage.getItem(KEY_PREC);}catch(e){}
+  return testata(c)+`<p class="soft" style="margin-top:14px">${nx?`Rango ${nx[0]} al livello ${nx[1]}.`:'Hai il rango più alto.'} ${c.tot} XP in totale, serie migliore ${c.best}.</p>
+  <h2>Statistiche</h2><section class="card"><svg viewBox="0 0 300 225" role="img" aria-label="Grafico delle cinque statistiche">
+    ${[.33,.66,1].map(f=>`<polygon points="${poly(()=>88*f)}" fill="none" stroke="var(--line)"/>`).join('')}
+    <polygon points="${poly(i=>4+84*v[i]/M)}" fill="var(--xp)" fill-opacity=".3" stroke="var(--xp)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${k.map((x,i)=>{const p=P(i,102);return `<text x="${p[0]}" y="${p[1]+4}" fill="var(--${x})" text-anchor="${i===0?'middle':i<3?'start':'end'}">${x}</text>`;}).join('')}</svg>
+    ${k.map((x,i)=>`<div class="stat" style="--c:var(--${x})"><span>${STAT[x][0]}</span><b>${Math.floor(v[i])}</b></div>`).join('')}
+    <p class="soft" style="margin-top:8px">Una settimana piena vale circa 5 punti in ognuna: la punta più corta è quella che stai trascurando.</p></section>
+  <h2>Titoli</h2><ul class="card titles">${TITOLI.map(t=>{const ok=t[2](c);return `<li class="${ok?'':'no'}"><span><b>${t[0]}</b><br><span class="soft">${t[1]}</span></span><span>${ok?'✓':''}</span></li>`;}).join('')}</ul>
+  <h2>Backup</h2><section class="card"><p class="soft">I progressi sono salvati solo su questo dispositivo. Salva una copia ogni tanto: se elimini l’app, si perdono.</p>
+    <div class="btns"><button class="btn main" data-a="esporta">Salva una copia</button><button class="btn" data-a="importa">Importa una copia</button>
+    ${prec?'<button class="btn" data-a="precedente">Torna alla copia precedente</button>':''}<button class="btn" data-a="zero">Ricomincia da zero</button></div></section>
+  <h2>Come funziona</h2><section class="card soft"><p>La serie cresce quando fai almeno metà delle missioni del giorno, e mai meno di 3. Se salti un giorno si usa uno scudo; senza scudi la serie riparte, ma gli XP non si perdono mai. Ogni lunedì ricevi uno scudo, massimo ${MAX_SCUDI}.</p>
+    <p style="margin-top:8px">La giornata finisce alle ${FINE_GIORNO_ORA} del mattino. Con le frecce puoi correggere gli ultimi 14 giorni.</p></section>`;
+}
+function disegna(){
+  const c=conto();
+  $('app').innerHTML = tab==='oggi'?oggi(c):tab==='abitudini'?abitudini():tab==='esami'?esami():profilo(c);
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  disegnaTimer(); return c;
+}
+/* Esegue una modifica, salva, e festeggia se sei salito di livello */
+function fai(f){
+  const a=conto(); f(); salva(); const b=disegna();
+  if(b.n>a.n && b.n>S.seen){ const r=rango(b.n)!==rango(S.seen); S.seen=b.n; salva(); festa(b.n,r); }
+  else if(b.tot!==a.tot) toast((b.tot>a.tot?'+':'−')+Math.abs(b.tot-a.tot)+' XP');
+}
+function festa(n,r){
+  $('up').innerHTML=`<h1>${r?'Nuovo rango':'Sei salito di livello'}</h1><div class="huge">${r?rango(n):n}</div><p>${r?'Livello '+n:'Rango '+rango(n)}</p><button class="btn" data-a="chiudi">Continua</button>`;
+  $('up').hidden=false; $('up').querySelector('button').focus();
+}
+function toast(t){ $('toast').textContent=t; $('toast').hidden=false; clearTimeout(tOff); tOff=setTimeout(()=>$('toast').hidden=true,2600); }
+
+/* ============ TIMER ============ */
+let audio, schermo;
+const resta = () => S.timer.left!==null ? S.timer.left : S.timer.end-Date.now();
+function disegnaTimer(){
+  const e=$('timer'); if(!S.timer){ e.hidden=true; e.innerHTML=''; return; }
+  const b=boss(S.timer.b);
+  e.innerHTML=`<div class="row"><div class="grow"><div class="clock" role="timer"></div><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b?esc(b.n):'Studio'}</div></div>
+    <button class="btn" data-a="pausa">${S.timer.left!==null?'Riprendi':'Pausa'}</button><button class="btn" data-a="stop">Annulla</button></div>`;
+  e.hidden=false; tic();
+}
+function tic(){
+  if(S.timer){
+    const r=resta();
+    if(r<=0){ const x=S.timer; suona();
+      fai(()=>{ S.timer=null; const d=giorno(x.date); if(blocchi(d)<MAX_BLOCCHI) d.s[x.b]=(d.s[x.b]||0)+1; }); accendi(false); return; }
+    const s=Math.ceil(r/1000), c=$('timer').querySelector('.clock'); if(c) c.textContent=pad(Math.floor(s/60))+':'+pad(s%60);
+  }
+  const t=today(); if(t!==ultimoOggi){ if(vista===ultimoOggi) vista=t; ultimoOggi=t; disegna(); }
+}
+function prepara(){ try{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); }catch(e){} }
+function suona(){ if(!audio) return; try{ [523,659,784].forEach((f,i)=>{ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.22; o.frequency.value=f; g.gain.setValueAtTime(.25,t); g.gain.exponentialRampToValueAtTime(.001,t+.6); o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.6); }); }catch(e){} }
+async function accendi(si){ try{ if(si&&navigator.wakeLock){ schermo=await navigator.wakeLock.request('screen'); } else if(schermo){ await schermo.release(); schermo=null; } }catch(e){} }
+
+/* ============ FINESTRE ============ */
+function dialogo(html, ok){
+  const d=$('dlg'); d.innerHTML=`<form method="dialog">${html}</form>`;
+  d.querySelector('form').onsubmit=e=>{ if(e.submitter && e.submitter.value==='ok') ok(new FormData(e.target)); };
+  d.showModal();
+}
+const tasti = (t,x='') => `<div class="btns"><button class="btn" value="no" formnovalidate>Annulla</button>${x}<button class="btn main" value="ok">${t}</button></div>`;
+const chiedi = (tit,p,t,ok) => dialogo(`<h1>${tit}</h1><p>${p}</p>${tasti(t)}`,ok);
+
+function aggiungiTodo(s,righe){
+  const d=giorno(s), l=d.todo||[];
+  for(const x of righe){ const t=x.replace(/^\s*(?:[-*•◦]\s+)?(?:\[[ xX]?\]\s*)?/,'').trim().slice(0,140); if(t && l.length<50 && !l.some(y=>y.t===t)) l.push({t,ok:0}); }
+  if(l.length) d.todo=l;
+}
+document.addEventListener('submit',e=>{ if(e.target.id!=='ftodo') return; e.preventDefault(); const t=e.target.elements.t.value; if(!t.trim()) return; fai(()=>aggiungiTodo(vista,[t])); $('ftodo').elements.t.focus(); });
+
+/* ============ AZIONI ============ */
+const A={
+  tab(v){ tab=v; disegna(); scrollTo(0,0); },
+  giorno(v){ vista=add(vista,+v); disegna(); },
+  spunta(v){ fai(()=>{ const d=giorno(vista); if(d[v]) delete d[v]; else d[v]=1; }); },
+  sveglia(){ const s=vista, d=leggi(s), n=new Date(), o=pad(n.getHours())+':'+pad(n.getMinutes());
+    dialogo(`<h1>Sveglia</h1><label>A che ora ti sei alzato?<input type="time" name="o" required value="${d.sveglia||(s===today()&&n.getHours()>=FINE_GIORNO_ORA&&n.getHours()<13?o:'08:30')}"></label>
+      <label>A che ora sei andato a letto? (facoltativo)<input type="time" name="l" value="${d.letto||''}"></label><p class="soft">Con tutte e due le ore, la missione del sonno si segna da sola.</p>${tasti('Salva')}${d.sveglia?'<button class="btn" type="button" data-a="nosveglia">Cancella le ore</button>':''}`,
+    f=>{ const v=f.get('o'), l=f.get('l'); if(!isOra(v)) return;
+      const h=isOra(l)?dormito({sveglia:v,letto:l}):null; if(h!==null&&(h<60||h>960)) return toast('Controlla le ore: non tornano');
+      fai(()=>{ const g=giorno(s); g.sveglia=v; if(h===null) delete g.letto; else { g.letto=l; if(g.act.includes('sonno')){ if(h>=ORE_SONNO*60) g.sonno=1; else delete g.sonno; } } }); }); },
+  nosveglia(){ $('dlg').close(); fai(()=>{ const g=giorno(vista); delete g.sveglia; delete g.letto; }); },
+  todo(v){ fai(()=>{ const x=giorno(vista).todo[+v]; x.ok=x.ok?0:1; }); },
+  togli(v){ fai(()=>{ const d=giorno(vista); d.todo.splice(+v,1); if(!d.todo.length) delete d.todo; }); },
+  riporta(){ fai(()=>{ const i=giorno(add(vista,-1)), l=i.todo.filter(x=>!x.ok); i.todo=i.todo.filter(x=>x.ok); if(!i.todo.length) delete i.todo; aggiungiTodo(vista,l.map(x=>x.t)); }); },
+  async incolla(){ const s=vista; let t=''; try{ t=await navigator.clipboard.readText(); }catch(e){}
+    dialogo(`<h1>Incolla la lista</h1><p class="soft">Una riga per ogni attività. Controlla e poi aggiungi.</p><textarea name="t" rows="7" aria-label="Attività, una per riga">${esc(t.slice(0,5000))}</textarea>${tasti('Aggiungi')}`,
+    f=>fai(()=>aggiungiTodo(s,f.get('t').split(/\r?\n/)))); },
+  abitudine(v){ const a=S.mie.find(x=>x.id===v), usata=a&&Object.values(S.days).some(d=>d[v]), G=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+    dialogo(`<h1>${a?'Modifica abitudine':'Nuova abitudine'}</h1><label>Nome<input type="text" name="n" required maxlength="50" value="${a?esc(a.n):''}" placeholder="Per esempio: 10 pagine di un libro"></label>
+      <label>Migliora<select name="st">${Object.keys(STAT).map(k=>`<option value="${k}" ${(a?a.st:'DIS')===k?'selected':''}>${STAT[k][0]}</option>`).join('')}</select></label>
+      <fieldset><legend class="soft">In quali giorni</legend>${G.map((g,i)=>`<label><input type="checkbox" name="g" value="${i}" ${!a||a.g.includes(i)?'checked':''}>${g}</label>`).join('')}</fieldset>${tasti('Salva')}
+      ${a&&!usata?`<button class="btn" type="button" data-a="eliminaAb" data-v="${v}">Elimina</button>`:''}`,
+    f=>{ const g=f.getAll('g').map(Number); if(!g.length) return toast('Scegli almeno un giorno');
+      fai(()=>{ const x=a||{id:'my'+Date.now().toString(36)}; x.n=f.get('n').trim()||'Abitudine'; x.st=f.get('st'); x.g=g; if(!a) S.mie.push(x); const t=today(); if(S.days[t]) S.days[t].act=attive(t); }); }); },
+  eliminaAb(v){ $('dlg').close(); fai(()=>{ S.mie=S.mie.filter(x=>x.id!==v); S.off=S.off.filter(x=>x!==v); for(const k in S.days) S.days[k].act=S.days[k].act.filter(x=>x!==v); }); },
+  corpo(v){ fai(()=>{ const d=giorno(vista); if(d.corpo===v) delete d.corpo; else d.corpo=v; }); },
+  piu(){ const m=scelto(); fai(()=>{ const d=giorno(vista); if(blocchi(d)<MAX_BLOCCHI) d.s[m]=(d.s[m]||0)+1; }); },
+  meno(){ const m=scelto(), d=leggi(vista), k=d.s[m]?m:Object.keys(d.s)[0]; if(k) fai(()=>{ if(--d.s[k]<=0) delete d.s[k]; }); },
+  obiettivo(){ const s=vista; dialogo(`<h1>Obiettivo del giorno</h1><label>Blocchi da ${BLOCCO_MIN} minuti (0 = riposo)<input type="number" name="t" min="0" max="${MAX_BLOCCHI}" step="1" required value="${obiettivo(s)}"></label>${tasti('Salva')}`,
+    f=>fai(()=>{ giorno(s).t=int(f.get('t'),0,MAX_BLOCCHI,0); })); },
+  start(){ if(S.timer) return; prepara(); accendi(true); S.timer={date:today(), b:scelto(), end:Date.now()+BLOCCO_MIN*6e4, left:null}; salva(); disegna(); },
+  pausa(){ const t=S.timer; if(!t) return; prepara(); if(t.left!==null){ t.end=Date.now()+t.left; t.left=null; accendi(true); } else { t.left=Math.max(1,t.end-Date.now()); accendi(false); } salva(); disegnaTimer(); },
+  stop(){ chiedi('Annullare il blocco?','Il tempo di questo blocco non verrà contato.','Annulla blocco',()=>{ S.timer=null; accendi(false); salva(); disegna(); }); },
+  chiudi(){ $('up').hidden=true; },
+  superato(v){ const b=boss(v); chiedi('Esame superato?',`Segno ${esc(b.n)} come superato: +${XP.esameSuperato} XP.`,'Sì, superato',()=>fai(()=>{ b.won=b.date&&b.date<=today()?b.date:today(); })); },
+  annulla(v){ fai(()=>{ boss(v).won=null; S.seen=conto().n; }); },
+  ridare(v){ const b=boss(v); dialogo(`<h1>Da ridare</h1><p>Presentarsi vale comunque +${XP.esameDato} XP.</p><label>Nuova data, se la sai già<input type="date" name="d" min="${add(today(),1)}"></label>${tasti('Salva')}`,
+    f=>fai(()=>{ if(b.date) b.tries.push(b.date); b.date=isDate(f.get('d'))?f.get('d'):null; })); },
+  modifica(v){ const b=boss(v);
+    dialogo(`<h1>${b?'Modifica esame':'Nuovo esame'}</h1><label>Nome<input type="text" name="n" required maxlength="60" value="${b?esc(b.n):''}"></label>
+      <label>Data<input type="date" name="d" value="${b&&b.date||''}"></label><label>Punti vita (blocchi di studio da fare)<input type="number" name="h" min="1" max="999" required value="${b?b.hp:30}"></label>
+      ${tasti('Salva')}${b&&b.mine&&!danni(b.id)?`<button class="btn" type="button" data-a="elimina" data-v="${b.id}">Elimina esame</button>`:''}`,
+    f=>fai(()=>{ const x=b||{id:'e'+Date.now().toString(36),tries:[],won:null,mine:true}; x.n=f.get('n').trim()||'Esame'; x.date=isDate(f.get('d'))?f.get('d'):null; x.hp=int(f.get('h'),1,999,30); if(!b) S.boss.push(x); })); },
+  elimina(v){ $('dlg').close(); chiedi('Eliminare questo esame?','Sparisce dalla lista.','Elimina',()=>fai(()=>{ S.boss=S.boss.filter(b=>b.id!==v); if(S.timer&&S.timer.b===v) S.timer.b='altro'; })); },
+  onoff(v){ const t=today(); fai(()=>{ S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v]; if(S.days[t]) S.days[t].act=attive(t); }); },
+  dopo(){ S.dopo=today(); salva(); disegna(); },
+  async esporta(){
+    const fatto=()=>{ S.backup=today(); salva(); disegna(); };
+    const n=`sistema-${today()}.json`, f=new File([JSON.stringify({...S,backup:today()},null,1)],n,{type:'application/json'});
+    if(navigator.maxTouchPoints>0 && navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); fatto(); return; }catch(e){ if(e.name==='AbortError') return; } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=n; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),6e4); fatto();
+  },
+  importa(){ $('file').value=''; $('file').click(); },
+  precedente(){ let x=null; try{ x=pulisci(JSON.parse(localStorage.getItem(KEY_PREC))); }catch(e){} if(!x) return toast('La copia precedente non è leggibile');
+    chiedi('Tornare alla copia precedente?','I dati di adesso diventano la nuova copia precedente.','Torna indietro',()=>{ if(metti(x)) disegna(); }); },
+  zero(){ chiedi('Ricominciare da zero?','Livello, serie e diario ripartono; esami e piano restano. Tengo una copia dei dati di adesso, da cui puoi tornare indietro.','Ricomincia',()=>{ const v=S, n=nuovo(); n.piano=v.piano; n.mie=v.mie; n.off=v.off; n.names=v.names; n.boss=v.boss.map(b=>({...b,tries:[],won:null})); if(metti(n)){ for(const b of S.boss) b.hp=vita(b.id)||b.hp; salva(); disegna(); } }); }
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b&&!b.disabled) A[b.dataset.a](b.dataset.v); });
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.dataset.c==='materia') scelta[vista]=x.value;
+  if(x.dataset.c==='nome'){ const v=x.value.trim(), m=x.dataset.v; if(!v||v===MISSIONI[m].n) delete S.names[m]; else S.names[m]=v; salva(); x.value=nome(m); toast('Nome salvato'); }
+  if(x.id==='file'&&x.files[0]) x.files[0].text().then(t=>{ let o=null, g=null; try{g=JSON.parse(t);o=pulisci(g);}catch(_){}
+    if(g&&g.tipo==='piano'){
+      const q={piano:pulisciPiano(g.piano), boss:(pulisci({v:1,start:today(),days:{},boss:Array.isArray(g.boss)?g.boss:[]})||{boss:[]}).boss};
+      if(!q.piano.length&&!q.boss.length) return toast('In questo file non trovo esami');
+      return chiedi('Importare esami e piano?',`Contiene ${q.boss.length} esami. Diario e XP restano come sono.`,'Importa',()=>{ fai(()=>unisciPiano(q)); toast('Esami importati'); });
+    }
+    if(!o) return toast('Questo file non è una copia valida');
+    chiedi('Importare questa copia?',`Contiene ${Object.keys(o.days).length} giorni di diario e sostituisce i dati di adesso, di cui tengo una copia.`,'Importa',()=>{ if(metti(o)) disegna(); }); });
+});
+document.addEventListener('toggle',e=>{ const k=e.target.dataset&&e.target.dataset.k; if(k) aperti[k]=e.target.open; },true);
+addEventListener('storage',e=>{ if(e.key===KEY&&e.newValue){ S=carica(); disegna(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tic(); if(S.timer&&S.timer.left===null) accendi(true); } });
+
+S=carica(); salva(); disegna(); setInterval(tic,500);
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if((location.protocol==='https:'||location.hostname==='localhost')&&navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
